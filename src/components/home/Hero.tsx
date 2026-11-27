@@ -3,13 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { PRODUCTS } from "@/data/products";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { ArrowRight } from "lucide-react";
+import { usePartnerSession } from "@/context/PartnerSessionContext";
+import { ArrowRight, LayoutDashboard } from "lucide-react";
 
 export function Hero() {
   const [selected, setSelected] = useState(PRODUCTS[0].slug);
+  const { partner, status } = usePartnerSession();
+  const isPartner = status === "authenticated" && partner?.role === "partner";
   const product = PRODUCTS.find((item) => item.slug === selected) ?? PRODUCTS[0];
+
   return (
     <section className="site-hero">
       <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
@@ -22,7 +27,44 @@ export function Hero() {
             <p className="text-base leading-relaxed text-slate-600 dark:text-slate-400">Run your operations with NOXSOV. Explore specialised software for security teams, finance, events, and enterprise IT—with control over your deployment and data.</p>
             <div className="flex flex-wrap gap-3">
               <Link id="hero-store-btn" href="/store" className="primary-action">Explore software <ArrowRight size={17} /></Link>
-              <Link href="/partner" className="rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700 dark:bg-teal-200 dark:text-teal-950">Become a referral partner</Link>
+              <MotionConfig reducedMotion="user">
+                <AnimatePresence mode="wait" initial={false}>
+                  {isPartner && partner ? (
+                    <motion.div
+                      key="hero-partner-dashboard"
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <Link
+                        href="/partner/dashboard"
+                        className="group inline-flex items-center gap-2 rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-200 dark:text-teal-950 dark:hover:bg-teal-100"
+                      >
+                        <span aria-hidden="true" className="size-2 rounded-full bg-emerald-400 dark:bg-emerald-600" />
+                        <LayoutDashboard size={15} aria-hidden="true" />
+                        <span>Partner dashboard</span>
+                        <ArrowRight size={15} aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </Link>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="hero-partner-join"
+                      initial={false}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      <Link
+                        href="/partner"
+                        className="inline-flex items-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700 dark:bg-teal-200 dark:text-teal-950"
+                      >
+                        Become a referral partner
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </MotionConfig>
             </div>
           </div>
         </div>

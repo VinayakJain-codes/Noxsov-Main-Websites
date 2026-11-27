@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { CartProvider } from "@/context/CartContext";
+import { PartnerSessionProvider } from "@/context/PartnerSessionContext";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsentBanner } from "@/components/cookies/CookieConsentBanner";
 
@@ -105,14 +106,16 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-slate-50 dark:bg-[#06090e] text-slate-900 dark:text-neutral-100 selection:bg-cyan-500/30 selection:text-cyan-900 dark:selection:text-cyan-200">
         <ThemeProvider>
-          <CartProvider>
-            <a className="skip-link" href="#page-content">Skip to content</a>
-            <Navbar />
-            <div id="page-content" tabIndex={-1} className="flex-1 flex flex-col">{children}</div>
-            <Footer />
-            <BackToTop />
-            <CookieConsentBanner />
-          </CartProvider>
+          <PartnerSessionProvider>
+            <CartProvider>
+              <a className="skip-link" href="#page-content">Skip to content</a>
+              <Navbar />
+              <div id="page-content" tabIndex={-1} className="flex-1 flex flex-col">{children}</div>
+              <Footer />
+              <BackToTop />
+              <CookieConsentBanner />
+            </CartProvider>
+          </PartnerSessionProvider>
         </ThemeProvider>
       </body>
     </html>
