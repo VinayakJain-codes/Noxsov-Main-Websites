@@ -17,6 +17,8 @@ export async function POST(request: Request) {
       p_auth_id: pending.authUser.id,
       p_name: field(body.name, "Full name", 200, true),
       p_phone: field(body.phone, "Phone number", 40, true),
+      p_role: field(body.professionalRole, "Professional role", 120, true),
+      p_expectations: field(body.expectations, "Partnership goals", 1500, true),
       p_company: field(body.companyName, "Company or agency", 200, true),
     });
     if (error) throw error;
@@ -27,7 +29,7 @@ export async function POST(request: Request) {
 
     await setPortalSession(pending.token, remaining);
     (await cookies()).delete(GOOGLE_ONBOARDING_COOKIE);
-    return NextResponse.json({ success: true, redirect: pending.redirect });
+    return NextResponse.json({ success: true, redirect: "/partner/tour?next=" + encodeURIComponent(pending.redirect) });
   } catch (error) {
     return portalErrorResponse(error);
   }

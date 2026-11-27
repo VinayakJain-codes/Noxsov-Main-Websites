@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...["code", "error", "error_code"].map(key => ({
+        source: "/", destination: "/api/referral/session/google/callback", permanent: false,
+        has: [{ type: "cookie" as const, key: "noxsov_partner_oauth_return", value: "1" }, { type: "query" as const, key }],
+      })),
       {
         source: "/security",
         destination: "/categories/security",

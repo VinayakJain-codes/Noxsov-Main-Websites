@@ -27,6 +27,8 @@ export function OnboardingForm({ name, email, phone, companyName }: {
           name: form.get("name"),
           phone: form.get("phone"),
           companyName: form.get("companyName"),
+          professionalRole: form.get("professionalRole"),
+          expectations: form.get("expectations"),
           consent: form.has("consent"),
         }),
       });
@@ -61,6 +63,14 @@ export function OnboardingForm({ name, email, phone, companyName }: {
         <span>Company or agency</span>
         <input name="companyName" autoComplete="organization" defaultValue={companyName} maxLength={200} required className={inputClass} />
       </label>
+      <label className="block space-y-1 text-sm font-medium">
+        <span>Your role or profession</span>
+        <input name="professionalRole" autoComplete="organization-title" placeholder="e.g. Consultant or agency owner" required maxLength={120} className={inputClass} />
+      </label>
+      <label className="block space-y-1 text-sm font-medium">
+        <span>What do you hope to achieve as a partner?</span>
+        <textarea name="expectations" placeholder="Tell us about the clients you work with and your partnership goals." required rows={3} maxLength={1500} className={inputClass} />
+      </label>
       <div className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700 dark:bg-white/[0.05] dark:text-neutral-300">
         <input id="partner-portal-consent" name="consent" type="checkbox" required className="mt-1 size-4 shrink-0 accent-cyan-500" />
         <div className="space-y-1.5 leading-relaxed">
@@ -73,7 +83,7 @@ export function OnboardingForm({ name, email, phone, companyName }: {
       </div>
       {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-400">{error}</p>}
       <button type="submit" disabled={saving} className="w-full rounded-xl bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-300 disabled:opacity-50">
-        {saving ? "Saving…" : "Save and continue"}
+        {saving ? "Saving…" : "Save and start the tour"}
       </button>
       <Link href="/partner/login" className="block text-center text-sm text-slate-600 underline dark:text-neutral-400">Return to sign-in</Link>
     </form>

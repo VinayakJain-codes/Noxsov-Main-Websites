@@ -260,7 +260,7 @@ The referral portal uses Supabase Auth and the referral tables in [the initial m
 4. Sign in at `/admin/login` and create partners from `/admin/partners` with their name, email (login ID), password, phone, and company. Share credentials securely. Partners sign in at `/partner/login`. The API also supports email invitations when no password is supplied.
 5. Enable Google in Supabase Auth and configure a Google OAuth web client with the Supabase Auth callback shown in the provider settings (typically `https://<project-ref>.supabase.co/auth/v1/callback`). Add the exact `<REFERRAL_PORTAL_URL>/api/referral/session/google/callback` URL to Supabase Auth Redirect URLs. Use the same portal origin when signing in. [Supabase Google sign-in setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 
-Partners use the Google account for their registered partner email. On their first Google sign-in, they confirm their full name, phone number, and company and give explicit consent before entering the portal. The portal then displays their Google profile photo when available.
+Partners use the Google account for their registered partner email. On their first Google sign-in, they confirm their full name, phone number, organisation, professional role, and partnership goals before a guided portal tour. Apply the additional partner profile migration (supabase/migrations/20261127010000_partner_profile_goals.sql) before deploying this version. The portal then displays their Google profile photo when available.
 
 If a prospective partner already has a verified Supabase Auth account, a Supabase administrator can provision their portal record with `public.referral_create_partner` using the existing Auth UUID.
 

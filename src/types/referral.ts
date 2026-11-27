@@ -28,6 +28,8 @@ export interface PartnerProfile {
   companyName: string;
   payoutDetails: PartnerPayoutDetails;
   termsAcceptedAt: string | null;
+  professionalRole?: string;
+  expectations?: string;
   portalConsentAcceptedAt: string | null;
   createdAt: string;
   updatedAt: string;

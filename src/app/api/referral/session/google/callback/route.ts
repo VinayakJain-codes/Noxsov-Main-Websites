@@ -4,7 +4,8 @@ import {
   createGoogleAuthClient, getGooglePartner, GOOGLE_CALLBACK_PATH, GOOGLE_FLOW_COOKIE,
   GOOGLE_ONBOARDING_COOKIE, googlePartnerRedirect,
 } from "@/lib/referral/google";
-import { hasPartnerPortalConsent, PORTAL_COOKIE_OPTIONS, REFERRAL_SESSION_COOKIE, setPortalSession } from "@/lib/referral/session";
+import { getPartnerProfile } from "@/lib/referral/db";
+import { PORTAL_COOKIE_OPTIONS, REFERRAL_SESSION_COOKIE, setPortalSession } from "@/lib/referral/session";
 
 export async function GET(request: NextRequest) {
   const cookieStore = await cookies();
@@ -13,6 +14,7 @@ export async function GET(request: NextRequest) {
 
   function finish(location: string) {
     const response = new NextResponse(null, { status: 303, headers: { Location: location, "Referrer-Policy": "no-referrer" } });
+    response.cookies.set("noxsov_partner_oauth_return", "", { ...PORTAL_COOKIE_OPTIONS, maxAge: 0 });
     response.cookies.set(GOOGLE_FLOW_COOKIE, "", { ...PORTAL_COOKIE_OPTIONS, path: GOOGLE_CALLBACK_PATH, maxAge: 0 });
     return response;
   }
@@ -33,7 +35,8 @@ export async function GET(request: NextRequest) {
 
     const target = googlePartnerRedirect(redirect);
     const session = data.session;
-    if (await hasPartnerPortalConsent(partner.id)) {
+    const profile = await getPartnerProfile(partner.id);
+    if (profile?.portalConsentAcceptedAt && profile.professionalRole && profile.expectations) {
       await setPortalSession(session.access_token, session.expires_in);
       cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
       return finish(target);

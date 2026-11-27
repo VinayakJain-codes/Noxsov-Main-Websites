@@ -35,6 +35,8 @@ function mapSupabaseProfile(row: Row<PartnerProfile>): PartnerProfile {
     companyName: row.company_name || "",
     payoutDetails: row.payout_details || { method: "bank_transfer" },
     termsAcceptedAt: row.terms_accepted_at,
+    professionalRole: row.professional_role ?? undefined,
+    expectations: row.expectations ?? undefined,
     portalConsentAcceptedAt: row.portal_consent_accepted_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

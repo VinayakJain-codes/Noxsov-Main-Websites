@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { getPartnerProfile } from "@/lib/referral/db";
 import { getPendingGooglePartner } from "@/lib/referral/google";
 import { googleIdentity } from "@/lib/referral/session";
+import { WelcomeIntro } from "./WelcomeIntro";
 import { OnboardingForm } from "./OnboardingForm";
 
 export default async function PartnerOnboardingPage() {
@@ -22,10 +23,11 @@ export default async function PartnerOnboardingPage() {
           <BrandLogo size="lg" showTagline={false} />
           <ThemeToggle />
         </div>
-        <div className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#070b14]">
+        <WelcomeIntro />
+        <div id="partner-details" tabIndex={-1} className="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#070b14]">
           <div className="space-y-1.5">
             <h1 className="text-2xl font-bold tracking-tight">Complete your partner profile</h1>
-            <p className="text-sm text-slate-600 dark:text-neutral-400">Confirm your contact details to access the referral portal.</p>
+            <p className="text-sm text-slate-600 dark:text-neutral-400">Tell us about your work and your goals. A short workspace tour comes next.</p>
           </div>
           <OnboardingForm
             name={name}

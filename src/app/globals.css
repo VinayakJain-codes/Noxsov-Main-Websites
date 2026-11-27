@@ -327,3 +327,8 @@ tbody tr:hover { background: var(--surface-muted); }
   padding: .5rem 1rem;
   font-weight: 650;
 }
+.partner-welcome { animation: partner-enter .6s ease-out both; }
+@keyframes partner-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

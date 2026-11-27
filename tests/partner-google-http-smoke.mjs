@@ -54,11 +54,11 @@ const supabase = createServer(async (request, response) => {
     return send(profiles.filter((profile) => url.searchParams.get("user_id") === `eq.${profile.user_id}`));
   }
   if (url.pathname === "/rest/v1/rpc/referral_complete_google_onboarding") {
-    const { p_auth_id, p_name, p_phone, p_company } = await readBody();
+    const { p_auth_id, p_name, p_phone, p_company, p_role, p_expectations } = await readBody();
     if (p_auth_id !== partner.auth_user_id || partner.status !== "active") return send(false);
-    if (!profiles[0].portal_consent_accepted_at) {
+    if (!profiles[0].professional_role) {
       partner.name = p_name;
-      Object.assign(profiles[0], { phone: p_phone, company_name: p_company, portal_consent_accepted_at: new Date().toISOString() });
+      Object.assign(profiles[0], { phone: p_phone, company_name: p_company, professional_role: p_role, expectations: p_expectations, portal_consent_accepted_at: new Date().toISOString() });
     }
     return send(true);
   }
@@ -129,7 +129,11 @@ try {
   }
   partner.status = "active";
 
-  const first = await finish("first", await begin(partner, "first"));
+  const flow = await begin(partner, "first");
+  const fallback = await call("/?code=first", { headers: { cookie: "noxsov_partner_oauth_return=1" } });
+  assert.equal(fallback.status, 307);
+  assert.equal(new URL(fallback.headers.get("location"), origin).pathname, api + "/callback");
+  const first = await call(fallback.headers.get("location").replace(origin, ""), {headers:{ cookie: flow }});
   assert.equal(first.headers.get("location"), "/partner/onboarding");
   const pending = asHeader(findCookie(first, "noxsov_referral_google_onboarding"));
   assert.match(findCookie(first, portalCookie), /Max-Age=0|Expires=Thu, 01 Jan 1970/);
@@ -143,15 +147,18 @@ try {
   assert.doesNotMatch(form, /<input[^>]*name="consent"[^>]*checked/);
   assert.doesNotMatch(form, /partner-photo/);
 
-  const details = { name: "Confirmed Full Name", phone: "+91 9123456789", companyName: "Confirmed Agency" };
+  const details = { name: "Confirmed Full Name", phone: "+91 9123456789", companyName: "Confirmed Agency", professionalRole: "Consultant", expectations: "Refer local retailers" };
   assert.equal((await onboarding("", { ...details, consent: true })).status, 401);
   assert.equal((await onboarding(pending, { ...details, consent: "true" })).status, 400);
   assert.equal((await onboarding(pending, { ...details, phone: " ", consent: true })).status, 400);
   assert.equal(profiles[0].portal_consent_accepted_at, null);
 
   const complete = await onboarding(pending, { ...details, consent: true });
-  assert.deepEqual(await complete.json(), { success: true, redirect: "/partner/profile?tab=details" });
+  assert.deepEqual(await complete.json(), { success: true, redirect: "/partner/tour?next=%2Fpartner%2Fprofile%3Ftab%3Ddetails" });
   const cookie = asHeader(findCookie(complete, portalCookie));
+  assert.match(await (await call("/partner/tour", { headers: { cookie } })).text(), /Partner workspace tour/);
+  assert.equal(profiles[0].professional_role, details.professionalRole);
+  assert.equal(profiles[0].expectations, details.expectations);
   const info = await (await call("/api/referral/session", { headers: { cookie } })).json();
   assert.equal(info.user.name, details.name);
   assert.equal(info.user.avatarUrl, avatarUrl);
