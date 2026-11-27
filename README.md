@@ -252,12 +252,17 @@ All software architectures, product specifications, and documentation are propri
 
 ## Referral partner portal
 
-The referral portal uses Supabase Auth and the referral tables in [the Supabase migration](supabase/migrations/20261116000000_referral_portal.sql).
+The referral portal uses Supabase Auth and the referral tables in [the initial migration](supabase/migrations/20261116000000_referral_portal.sql) and [the Google onboarding migration](supabase/migrations/20261127000000_partner_google_onboarding.sql).
 
-1. Apply the migration to your development or staging Supabase project first. It creates missing referral tables and adds the Auth link to existing portal accounts.
+1. Apply the migrations in order before deploying the app. The second migration adds the portal consent timestamp and the database function that saves onboarding details.
 2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `REFERRAL_PORTAL_URL` in the app environment. Keep the service-role key on the server. Enable email/password authentication and allow the full `<REFERRAL_PORTAL_URL>/partner/activate` URL in Supabase Auth Redirect URLs. Invitations use the standard Supabase invite link and the project's email delivery configuration.
 3. Create the first administrator in Supabase Auth, then insert an active admin in `public.referral_users` with `auth_user_id` set to the user's Auth UUID. For an existing portal account, link that row to the verified Auth UUID while keeping the portal ID and its associated history.
 4. Sign in at `/admin/login` and create partners from `/admin/partners` with their name, email (login ID), password, phone, and company. Share credentials securely. Partners sign in at `/partner/login`. The API also supports email invitations when no password is supplied.
+5. Enable Google in Supabase Auth and configure a Google OAuth web client with the Supabase Auth callback shown in the provider settings (typically `https://<project-ref>.supabase.co/auth/v1/callback`). Add the exact `<REFERRAL_PORTAL_URL>/api/referral/session/google/callback` URL to Supabase Auth Redirect URLs. Use the same portal origin when signing in. [Supabase Google sign-in setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+
+Partners use the Google account for their registered partner email. On their first Google sign-in, they confirm their full name, phone number, and company and give explicit consent before entering the portal. The portal then displays their Google profile photo when available.
+
+If a prospective partner already has a verified Supabase Auth account, a Supabase administrator can provision their portal record with `public.referral_create_partner` using the existing Auth UUID.
 
 Use the real net qualifying amount for verified customer payments. A referral must be marked won with approved terms before a receipt earns commission. Recording a payout enters a transfer that was completed elsewhere. Partner-wide payouts apply to the oldest eligible balances first.
 

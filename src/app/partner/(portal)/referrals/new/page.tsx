@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { use, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PartnerHeader } from "@/components/referral/PartnerHeader";
 import { DuplicateWarningBanner } from "@/components/referral/DuplicateWarningBanner";
 import { calculateIndicativeCommission } from "@/lib/referral/money";
 import { STORE_CATALOG } from "@/lib/store/catalog";
+import { referralCatalogue, serviceGroups } from "@/lib/referral/catalogue";
 import { CommissionType } from "@/types/referral";
 import {
   User,
@@ -25,7 +26,8 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export default function NewReferralPage() {
+export default function NewReferralPage({ searchParams }: { searchParams: Promise<{ service?: string | string[] }> }) {
+  const { service } = use(searchParams);
   const router = useRouter();
 
   // Form State
@@ -37,7 +39,7 @@ export default function NewReferralPage() {
   const [customerNotes, setCustomerNotes] = useState("");
 
   const [referralType, setReferralType] = useState<"catalogue" | "custom">("catalogue");
-  const [productId, setProductId] = useState("");
+  const [productId, setProductId] = useState(() => referralCatalogue.find(item => item.id === service)?.id ?? "");
   const [customProjectTitle, setCustomProjectTitle] = useState("");
   const [customProjectDescription, setCustomProjectDescription] = useState("");
   const [expectedTimeline, setExpectedTimeline] = useState("");
@@ -84,7 +86,7 @@ export default function NewReferralPage() {
     };
   }, [customerPhone, customerEmail]);
 
-  const selectedProduct = STORE_CATALOG.find((p) => p.id === productId || p.slug === productId);
+  const selectedProduct = referralCatalogue.find(item => item.id === productId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -336,10 +338,10 @@ export default function NewReferralPage() {
               >
                 <div className="flex items-center gap-2 font-semibold text-sm">
                   <Package className="w-4 h-4 text-cyan-500" />
-                  <span>Catalogue Product / Suite</span>
+                  <span>Catalogue product or service</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                  Existing software product like Kryptik Guard Platform or NOXSOV Events Ticketing
+                  Choose a software product, website, integration or support service.
                 </p>
               </button>
 
@@ -366,7 +368,7 @@ export default function NewReferralPage() {
               <div className="space-y-4 pt-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-neutral-300 mb-1.5">
-                    Select NOXSOV Software Suite <span className="text-rose-500">*</span>
+                    Select a product or service <span className="text-rose-500">*</span>
                   </label>
                   <select
                     required
@@ -374,11 +376,18 @@ export default function NewReferralPage() {
                     onChange={(e) => setProductId(e.target.value)}
                     className="w-full p-3 text-sm rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-[#0c101a] text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
                   >
-                    <option value="">Choose a product</option>
+                    <option value="">Choose a product or service</option>
+                    <optgroup label="Software products">
                     {STORE_CATALOG.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} — {p.status}
                       </option>
+                    ))}
+                    </optgroup>
+                    {serviceGroups.map(group => (
+                      <optgroup key={group.name} label={group.name}>
+                        {group.items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                      </optgroup>
                     ))}
                   </select>
                 </div>

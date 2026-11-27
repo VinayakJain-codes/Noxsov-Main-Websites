@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { loadPortalJson } from "@/lib/referral/client";
 import { PartnerHeader } from "@/components/referral/PartnerHeader";
+import { PartnerPanel } from "@/components/referral/PartnerPanel";
 import { DealStatusBadge } from "@/components/referral/DealStatusBadge";
 import { CommissionStatusBadge } from "@/components/referral/CommissionStatusBadge";
 import { PartnerSummary, ReferralRecord } from "@/types/referral";
@@ -45,18 +46,18 @@ export default function PartnerDashboardPage() {
 
       <main hidden={Boolean(loadError)} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-xl p-6 sm:p-8 bg-slate-900 text-white shadow-sm border border-slate-800">
+        <PartnerPanel>
           <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs tabular-nums bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Partner Code: {summary?.profile?.partnerCode ?? "Unavailable"}</span>
+                <span>Partner code · {loading ? "Loading…" : summary?.profile?.partnerCode ?? "Unavailable"}</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
                 Welcome back, {summary?.partner?.name || "Partner"}
               </h1>
               <p className="text-sm text-slate-300 leading-relaxed">
-                {(summary?.profile?.companyName ? `${summary.profile.companyName} • ` : "")}Submit prospective client deals, monitor commercial review approvals, and track earned commissions upon qualifying receipts.
+                {(summary?.profile?.companyName ? `${summary.profile.companyName} • ` : "")}Follow your referrals, review approved terms, and track your next payout.
               </p>
             </div>
 
@@ -78,7 +79,7 @@ export default function PartnerDashboardPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </PartnerPanel>
 
         {/* Overview Metric Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">

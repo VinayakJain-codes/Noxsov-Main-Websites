@@ -14,7 +14,7 @@ export function Footer() {
     { title: "Solutions", links: CATEGORIES.map(c => ({href: `/categories/${c.slug}`, label:c.name})) },
     { title: "Company", links: [
       {href:"/about",label:"About NOXSOV"}, {href:"/contact",label:"Contact"},
-      {href:"/store",label:"Software store"}, {href:"/partner/login",label:"Partner portal"},
+      {href:"/store",label:"Software store"}, {href:"/partner",label:"Partner portal"},
       {href:"/store/license",label:"Verify a license"}, {href:"/admin/login",label:"Admin sign-in"},
     ]},
   ];

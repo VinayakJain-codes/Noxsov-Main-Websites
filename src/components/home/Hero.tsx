@@ -22,7 +22,7 @@ export function Hero() {
             <p className="text-base leading-relaxed text-slate-600 dark:text-slate-400">Run your operations with NOXSOV. Explore specialised software for security teams, finance, events, and enterprise IT—with control over your deployment and data.</p>
             <div className="flex flex-wrap gap-3">
               <Link id="hero-store-btn" href="/store" className="primary-action">Explore software <ArrowRight size={17} /></Link>
-              <Link id="hero-contact-btn" href="/contact" className="secondary-action">Talk to our team</Link>
+              <Link href="/partner" className="rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-700 dark:bg-teal-200 dark:text-teal-950">Become a referral partner</Link>
             </div>
           </div>
         </div>

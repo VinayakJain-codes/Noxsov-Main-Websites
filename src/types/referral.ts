@@ -8,6 +8,7 @@ export interface PartnerUser {
   role: UserRole;
   status: UserStatus;
   createdAt: string;
+  avatarUrl?: string;
 }
 
 export interface PartnerPayoutDetails {
@@ -27,6 +28,7 @@ export interface PartnerProfile {
   companyName: string;
   payoutDetails: PartnerPayoutDetails;
   termsAcceptedAt: string | null;
+  portalConsentAcceptedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

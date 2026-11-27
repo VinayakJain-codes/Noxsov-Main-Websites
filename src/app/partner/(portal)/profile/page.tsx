@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PartnerHeader } from "@/components/referral/PartnerHeader";
+import { PartnerAvatar } from "@/components/referral/PartnerAvatar";
 import { PartnerProfile, PartnerUser } from "@/types/referral";
 import {
   CreditCard,
@@ -112,13 +113,16 @@ export default function PartnerProfilePage() {
       <PartnerHeader />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Partner Profile & Payout Settlement
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 mt-1">
-            Manage your partner organization credentials, banking coordinates, and operating agreement status.
-          </p>
+        <div className="flex items-center gap-3">
+          <PartnerAvatar src={user?.avatarUrl} size={48} />
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Partner Profile & Payout Settlement
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-neutral-400 mt-1">
+              Manage your partner organization credentials, banking coordinates, and operating agreement status.
+            </p>
+          </div>
         </div>
 
         {successMsg && (
@@ -347,6 +351,12 @@ export default function PartnerProfilePage() {
             </div>
 
           </div>
+
+          {profile?.portalConsentAcceptedAt && (
+            <p className="text-sm text-slate-600 dark:text-neutral-400">
+              Partner portal consent recorded on {new Date(profile.portalConsentAcceptedAt).toLocaleDateString("en-IN")}.
+            </p>
+          )}
 
           <div className="flex justify-end pt-2">
             <button

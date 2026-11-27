@@ -6,8 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { PartnerProfile, PartnerUser } from "@/types/referral";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { PartnerAvatar } from "./PartnerAvatar";
 import {
   LayoutDashboard,
+  BookOpen,
   FileSpreadsheet,
   Coins,
   User,
@@ -59,6 +61,7 @@ export function PartnerHeader() {
 
   const navLinks = [
     { href: "/partner/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/partner/guide", label: "Catalogue & guide", icon: BookOpen },
     { href: "/partner/referrals/new", label: "Submit Referral", icon: PlusCircle, highlight: true },
     { href: "/partner/referrals", label: "My Referrals", icon: FileSpreadsheet },
     { href: "/partner/commissions", label: "Commissions & Payouts", icon: Coins },
@@ -88,7 +91,7 @@ export function PartnerHeader() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             {currentUser && (
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.03] text-xs">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 "></div>
+                <PartnerAvatar src={currentUser.avatarUrl} />
                 <div className="text-left">
                   <div className="font-semibold text-slate-900 dark:text-white line-clamp-1 max-w-[130px] sm:max-w-[200px]">
                     {currentUser.name}

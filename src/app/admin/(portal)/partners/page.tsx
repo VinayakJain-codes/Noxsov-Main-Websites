@@ -24,6 +24,35 @@ export default function AdminPartnersPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
+  const [resetPartner, setResetPartner] = useState<PartnerUser | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [resetError, setResetError] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
+
+  async function handleResetPassword(event: React.FormEvent) {
+    event.preventDefault();
+    if (!resetPartner || resetting) return;
+    if (resetPassword !== confirmPassword) { setResetError("Passwords do not match."); return; }
+    setResetting(true);
+    setResetError("");
+    try {
+      const response = await fetch("/api/referral/partners/password", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: resetPartner.id, password: resetPassword }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || "Unable to reset password.");
+      setResetNotice("Password updated for " + resetPartner.email + ". Share the new password securely.");
+      setResetPartner(null);
+      setResetPassword("");
+      setConfirmPassword("");
+    } catch (error) {
+      setResetError(error instanceof Error ? error.message : "Unable to reset password.");
+    } finally { setResetting(false); }
+  }
+
   // Invite Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [newName, setNewName] = useState("");
@@ -133,6 +162,7 @@ export default function AdminPartnersPage() {
           </button>
         </div>
 
+        {resetNotice && <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">{resetNotice}</p>}
         {/* Partners Grid */}
         {loading ? (
           <div className="p-16 text-center text-sm text-slate-500">Loading partners directory...</div>
@@ -170,6 +200,26 @@ export default function AdminPartnersPage() {
                   </span>
                 </div>
 
+                <button type="button" className="secondary-action" disabled={resetting} onClick={() => {
+                  setResetPartner(partner); setResetPassword(""); setConfirmPassword(""); setResetError(""); setResetNotice("");
+                }}>Reset password</button>
+                {resetPartner?.id === partner.id && (
+                  <form onSubmit={handleResetPassword} className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700" aria-label={"Reset password for " + partner.email}>
+                    <p className="text-sm">Set a new password for {partner.email}. Their account status will stay the same.</p>
+                    <label className="block text-sm">New password
+                      <input autoFocus type="password" autoComplete="new-password" required minLength={10} maxLength={128} disabled={resetting} value={resetPassword} onChange={e => setResetPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2 dark:border-slate-600" />
+                    </label>
+                    <label className="block text-sm">Confirm password
+                      <input type="password" autoComplete="new-password" required minLength={10} maxLength={128} disabled={resetting} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 p-2 dark:border-slate-600" />
+                    </label>
+                    <p className="text-xs text-slate-500">Use 10–128 characters. Existing passwords cannot be viewed.</p>
+                    {resetError && <p role="alert" className="text-sm text-rose-600">{resetError}</p>}
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={resetting} className="primary-action">{resetting ? "Updating…" : "Update password"}</button>
+                      <button type="button" disabled={resetting} className="secondary-action" onClick={() => { setResetPartner(null); setResetPassword(""); setConfirmPassword(""); }}>Cancel</button>
+                    </div>
+                  </form>
+                )}
                 {/* Contact Info */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="flex items-center gap-2 text-slate-600 dark:text-neutral-400">

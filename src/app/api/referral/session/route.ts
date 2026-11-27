@@ -1,7 +1,8 @@
 import { portalBody } from "@/lib/referral/validation";
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { getPortalAccount, getServerSession, PortalError, portalErrorResponse, REFERRAL_SESSION_COOKIE } from "@/lib/referral/session";
+import { getPortalAccount, getServerSession, PortalError, portalErrorResponse, REFERRAL_SESSION_COOKIE, setPortalSession } from "@/lib/referral/session";
+import { GOOGLE_ONBOARDING_COOKIE } from "@/lib/referral/google";
 import { getAdminSummary, getPartnerSummary, getPartnerById } from "@/lib/referral/db";
 import { createAuthClient } from "@/lib/supabase";
 
@@ -42,14 +43,8 @@ export async function POST(req: NextRequest) {
       throw new PortalError("Invalid credentials or inactive portal account.", 401);
     }
 
-    const cookieStore = await cookies();
-    cookieStore.set(REFERRAL_SESSION_COOKIE, data.session.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: data.session.expires_in,
-    });
+    await setPortalSession(data.session.access_token, data.session.expires_in);
+    (await cookies()).delete(GOOGLE_ONBOARDING_COOKIE);
     return NextResponse.json({ success: true, authenticated: true, user });
   } catch (error) {
     return portalErrorResponse(error);
@@ -57,6 +52,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE() {
-  (await cookies()).delete(REFERRAL_SESSION_COOKIE);
+  const cookieStore = await cookies();
+  cookieStore.delete(REFERRAL_SESSION_COOKIE);
+  cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);
   return NextResponse.json({ success: true, authenticated: false });
 }

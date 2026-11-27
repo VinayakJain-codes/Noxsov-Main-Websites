@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createReferralClient } from "@/lib/supabase";
-import { STORE_CATALOG } from "@/lib/store/catalog";
+import { referralCatalogue } from "./catalogue";
 import { PortalError } from "./session";
 import { activeStatuses } from "./workflow";
 import { calculateIndicativeCommission, PORTAL_CURRENCY, toMinorUnits } from "./money";
@@ -35,6 +35,7 @@ function mapSupabaseProfile(row: Row<PartnerProfile>): PartnerProfile {
     companyName: row.company_name || "",
     payoutDetails: row.payout_details || { method: "bank_transfer" },
     termsAcceptedAt: row.terms_accepted_at,
+    portalConsentAcceptedAt: row.portal_consent_accepted_at ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -180,8 +181,13 @@ export async function getPartnerById(userId: string) {
   const row = unwrap(await db.from("referral_users").select("id,name,email,role,status,created_at")
     .eq("id", userId).eq("role", "partner").maybeSingle());
   if (!row) return null;
-  const profile = unwrap(await db.from("referral_partner_profiles").select("*").eq("user_id", userId).maybeSingle());
-  return { partner: mapSupabaseUser(row), profile: profile ? mapSupabaseProfile(profile) : null };
+  return { partner: mapSupabaseUser(row), profile: await getPartnerProfile(userId) };
+}
+
+export async function getPartnerProfile(userId: string) {
+  const profile = unwrap(await createReferralClient().from("referral_partner_profiles").select("*")
+    .eq("user_id", userId).maybeSingle());
+  return profile ? mapSupabaseProfile(profile) : null;
 }
 
 export async function createPartner(account: { name: string; email: string; phone: string; companyName: string; password?: string }) {
@@ -279,7 +285,7 @@ export async function createReferral(data: {
   proposedQuoteAmount: number; proposedCommissionType: ReferralRecord["proposedCommissionType"];
   proposedCommissionValue: number; pricingNotes?: string;
 }, partner: PartnerUser) {
-  const product = data.referralType === "catalogue" ? STORE_CATALOG.find((p) => p.id === data.productId) : null;
+  const product = data.referralType === "catalogue" ? referralCatalogue.find((p) => p.id === data.productId) : null;
   if (data.referralType === "catalogue" && !product) throw new PortalError("Select an available catalogue product.");
   const now = new Date().toISOString();
   const id = "REF-" + randomUUID();

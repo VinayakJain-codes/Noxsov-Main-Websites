@@ -116,6 +116,9 @@ export default function PrivacyPolicyPage() {
                 <strong>Enterprise Inquiry Data:</strong> When submitting an architecture briefing request or quote inquiry via our contact form, we collect your full name, enterprise work email, organization name, role/department, target product, and operational scope details.
               </li>
               <li>
+                <strong>Referral Partner Portal.</strong> If you sign in with Google, we receive your Google account identity, name, email, and available profile photo through Supabase Auth. We use your registered email, confirmed name, phone number, and company to operate your partner account. With your consent, we display your Google profile photo within the partner portal and record when you gave consent.
+              </li>
+              <li>
                 <strong>Verifiable Consent & Preference Records:</strong> When managing cookies or submitting inquiries, we record a unique consent identifier (e.g. <code>DPDPA-2026-XXXX</code>), timestamp, selected categories, and an anonymized IP hash as mandated by DPDPA Section 6(7) and DPIIT frameworks.
               </li>
               <li>
