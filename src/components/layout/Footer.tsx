@@ -8,7 +8,7 @@ import { CATEGORIES } from "@/data/categories";
 
 export function Footer() {
   const pathname = usePathname();
-  if (pathname.startsWith("/partner") || pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin")) return null;
   const columns = [
     { title: "Products", links: PRODUCTS.map(p => ({href: `/products/${p.slug}`, label:p.name})) },
     { title: "Solutions", links: CATEGORIES.map(c => ({href: `/categories/${c.slug}`, label:c.name})) },

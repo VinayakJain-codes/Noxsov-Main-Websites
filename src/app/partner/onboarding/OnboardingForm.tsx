@@ -60,13 +60,13 @@ export function OnboardingForm({ name, email, phone, companyName }: {
         <input name="phone" type="tel" autoComplete="tel" defaultValue={phone} maxLength={40} required className={inputClass} />
       </label>
       <label className="block space-y-1 text-sm font-medium">
-        <span>Company or agency</span>
-        <input name="companyName" autoComplete="organization" defaultValue={companyName} maxLength={200} required className={inputClass} />
-        <span className="block text-xs font-normal text-slate-600 dark:text-neutral-400">Enter Independent if you work on your own.</span>
+        <span>Organisation / College name</span>
+        <input name="companyName" autoComplete="organization" defaultValue={companyName} maxLength={200} required aria-describedby="partner-organisation-help" className={inputClass} />
+        <span id="partner-organisation-help" className="block text-xs font-normal text-slate-600 dark:text-neutral-400">If you’re a college student, enter your college name. If you work on your own, enter Independent.</span>
       </label>
       <label className="block space-y-1 text-sm font-medium">
         <span>Your role or profession</span>
-        <input name="professionalRole" autoComplete="organization-title" placeholder="e.g. Consultant or agency owner" required maxLength={120} className={inputClass} />
+        <input name="professionalRole" autoComplete="organization-title" placeholder="e.g. College student or consultant" required maxLength={120} className={inputClass} />
       </label>
       <label className="block space-y-1 text-sm font-medium">
         <span>What do you hope to achieve as a partner?</span>
