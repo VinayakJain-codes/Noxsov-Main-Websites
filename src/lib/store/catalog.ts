@@ -267,7 +267,7 @@ export const STORE_CATALOG: StoreProduct[] = [
     tagline: "Campus Operations, Academic Lifecycle & Institutional Sovereignty",
     shortDescription:
       "Unified academic administration, admissions, automated timetable generation, and examination security with local student data sovereignty.",
-    image: "/images/products/campus-erp.jpg",
+    image: "/images/products/college-k12-erp.jpg",
     version: "v0.8 Academic Preview",
     platforms: ["Web Portal", "Parent/Student App", "Biometric Gate Sync", "Campus Enclave"],
     startingMonthlyPrice: 19999,
