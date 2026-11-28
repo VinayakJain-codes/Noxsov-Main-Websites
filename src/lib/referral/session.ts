@@ -33,13 +33,11 @@ export function portalErrorResponse(error: unknown) {
   );
 }
 
-export async function getPortalAccount(authId: string): Promise<PartnerUser | null> {
+export async function findPortalAccount(authId: string): Promise<PartnerUser | null> {
   const { data, error } = await createReferralClient()
     .from("referral_users")
     .select("id,name,email,role,status,created_at")
     .eq("auth_user_id", authId)
-    .eq("status", "active")
-    .in("role", ["admin", "partner"])
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -51,6 +49,11 @@ export async function getPortalAccount(authId: string): Promise<PartnerUser | nu
     status: data.status,
     createdAt: data.created_at,
   };
+}
+
+export async function getPortalAccount(authId: string) {
+  const account = await findPortalAccount(authId);
+  return account?.status === "active" && (account.role === "admin" || account.role === "partner") ? account : null;
 }
 
 export async function hasPartnerPortalConsent(partnerId: string) {

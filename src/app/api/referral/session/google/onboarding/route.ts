@@ -13,8 +13,9 @@ export async function POST(request: Request) {
     const body = await portalBody(request);
     if (body.consent !== true) throw new PortalError("Give your consent to continue.");
 
-    const { data, error } = await createReferralClient().rpc("referral_complete_google_onboarding", {
+    const { data, error } = await createReferralClient().rpc("referral_register_google_partner", {
       p_auth_id: pending.authUser.id,
+      p_email: pending.email,
       p_name: field(body.name, "Full name", 200, true),
       p_phone: field(body.phone, "Phone number", 40, true),
       p_role: field(body.professionalRole, "Professional role", 120, true),
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
       p_company: field(body.companyName, "Company or agency", 200, true),
     });
     if (error) throw error;
-    if (data !== true) throw new PortalError("This partner account is no longer active.", 403);
+    if (data !== true) throw new PortalError("We couldn't register this Google account. Contact partner support for help with your account.", 403);
 
     const remaining = pending.expiresAt - Math.floor(Date.now() / 1000);
     if (remaining <= 0) throw new PortalError("Your profile was saved. Sign in again to continue.", 401);

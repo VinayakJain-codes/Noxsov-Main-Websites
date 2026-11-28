@@ -29,7 +29,7 @@ export default async function PartnerProgram() {
             <p className="mb-5 text-sm font-semibold tracking-wide text-teal-200">NOXSOV Referral Partner Program</p>
             <h1 className="partner-program-title">Introduce a client.<br /><span className="text-teal-200">Share in the win.</span></h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-200">Know a business looking for software? Bring their brief to NOXSOV and earn commission when your approved referral becomes a paying client.</p>
-            <form action="/api/referral/session/google" method="post" className="mt-8">
+            <form id="join-with-google" action="/api/referral/session/google" method="post" className="mt-8">
               <input type="hidden" name="redirect" value="/partner/dashboard" />
               <button type="submit" className="rounded-full bg-white px-6 py-3 font-semibold text-slate-900 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200">Continue with Google</button>
             </form>
@@ -53,7 +53,7 @@ export default async function PartnerProgram() {
           <h2 className="text-3xl font-semibold tracking-tight">Ready to bring your first referral?</h2>
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <Link href="/partner/login" className="underline underline-offset-4">Use email and password</Link>
-            <Link href="/contact" className="underline underline-offset-4">Request an invitation</Link>
+            <a href="#join-with-google" className="underline underline-offset-4">Join with Google</a>
           </div>
         </section>
       </main>

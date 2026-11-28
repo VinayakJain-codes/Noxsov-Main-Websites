@@ -11,10 +11,10 @@ export default async function PartnerOnboardingPage() {
   const pending = await getPendingGooglePartner();
   if (!pending) redirect("/partner/login?google=expired");
 
-  const profile = await getPartnerProfile(pending.partner.id);
+  const profile = pending.partner ? await getPartnerProfile(pending.partner.id) : null;
   const identity = googleIdentity(pending.authUser)?.identity_data;
   const googleName = identity?.full_name ?? identity?.name;
-  const name = typeof googleName === "string" && googleName.trim() ? googleName.trim().slice(0, 200) : pending.partner.name;
+  const name = typeof googleName === "string" && googleName.trim() ? googleName.trim().slice(0, 200) : pending.partner?.name ?? "";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 text-slate-900 dark:bg-[#04060a] dark:text-white">
@@ -31,7 +31,7 @@ export default async function PartnerOnboardingPage() {
           </div>
           <OnboardingForm
             name={name}
-            email={pending.partner.email}
+            email={pending.partner?.email ?? pending.email}
             phone={profile?.phone ?? ""}
             companyName={profile?.companyName ?? ""}
           />

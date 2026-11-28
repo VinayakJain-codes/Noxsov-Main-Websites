@@ -5,7 +5,7 @@ import { ReferralTutorial } from "@/components/referral/ReferralTutorial";
 import { serviceGroups } from "@/lib/referral/catalogue";
 
 const conditions = [
-  ["Access and consent", "Use an active partner account. Sign in with your registered Google account or the password set through your invitation. During Google onboarding, confirm your name, phone and company and review the consent for your contact details and profile photo. Your portal shows your own referrals and payout history."],
+  ["Access and consent", "Join with a verified Google account, complete your profile, and give consent for your contact details and profile photo. Returning partners can sign in with Google or use their partner email and password. Your portal shows your own referrals and payout history."],
   ["Customer details and duplicates", "Include the customer’s name, phone and valid email. Choose a catalogue item or give a custom project a title and scope. A matching phone or email flags a possible duplicate for review. The administrator can mark a confirmed duplicate or cancel a submission."],
   ["Quotes and commission limits", "Enter a positive INR quote. Propose a fixed amount from zero up to the quote, or a percentage from 0% to 100%. Use up to two decimal places. The preview uses your proposal. The administrator sets the final quote and commission."],
   ["Review and revisions", "New submissions enter Pending Review. Open the referral to read the decision and review notes. You can edit the proposed quote, commission value and pricing notes in Draft, Pending Review or Changes Requested. Approval locks the proposal. The team can reject a submission or track an approved deal through contact, qualification, proposal and negotiation to a won, lost or cancelled outcome."],

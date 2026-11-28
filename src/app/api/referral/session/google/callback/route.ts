@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import {
-  createGoogleAuthClient, getGooglePartner, GOOGLE_CALLBACK_PATH, GOOGLE_FLOW_COOKIE,
+  createGoogleAuthClient, getGooglePartnerRegistration, GOOGLE_CALLBACK_PATH, GOOGLE_FLOW_COOKIE,
   GOOGLE_ONBOARDING_COOKIE, googlePartnerRedirect,
 } from "@/lib/referral/google";
 import { getPartnerProfile } from "@/lib/referral/db";
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     return response;
   }
 
-  if (request.nextUrl.searchParams.get("error_code") === "signup_disabled") return finish("/partner/login?google=inactive");
+  if (request.nextUrl.searchParams.get("error_code") === "signup_disabled") return finish("/partner/login?google=signup_disabled");
   if (!code || !flow || request.nextUrl.searchParams.has("error")) return finish("/partner/login?google=failed");
 
   try {
@@ -30,12 +30,12 @@ export async function GET(request: NextRequest) {
     const { data, error } = await createGoogleAuthClient(new Map(storage)).auth.exchangeCodeForSession(code, { flowId });
     if (error || !data.session || !data.user) return finish("/partner/login?google=failed");
 
-    const partner = await getGooglePartner(data.user);
-    if (!partner) return finish("/partner/login?google=inactive");
+    const registration = await getGooglePartnerRegistration(data.user);
+    if (!registration) return finish("/partner/login?google=inactive");
 
     const target = googlePartnerRedirect(redirect);
     const session = data.session;
-    const profile = await getPartnerProfile(partner.id);
+    const profile = registration.partner ? await getPartnerProfile(registration.partner.id) : null;
     if (profile?.portalConsentAcceptedAt && profile.professionalRole && profile.expectations) {
       await setPortalSession(session.access_token, session.expires_in);
       cookieStore.delete(GOOGLE_ONBOARDING_COOKIE);

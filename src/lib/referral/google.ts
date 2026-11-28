@@ -2,7 +2,8 @@ import { cookies } from "next/headers";
 import type { User } from "@supabase/supabase-js";
 import { createAuthClient } from "@/lib/supabase";
 import { safePortalRedirect } from "./redirect";
-import { getAuthUser, getPortalAccount, googleIdentity } from "./session";
+import { findPortalAccount, getAuthUser, googleIdentity } from "./session";
+import { emailAddress } from "./validation";
 
 export const GOOGLE_CALLBACK_PATH = "/api/referral/session/google/callback";
 export const GOOGLE_FLOW_COOKIE = "noxsov_referral_google_flow";
@@ -24,10 +25,13 @@ export function googlePartnerRedirect(target: string | null) {
   return safePortalRedirect(target && target.length <= 512 ? target : null, "partner");
 }
 
-export async function getGooglePartner(authUser: User) {
-  if (!googleIdentity(authUser)) return null;
-  const partner = await getPortalAccount(authUser.id);
-  return partner?.role === "partner" ? partner : null;
+export async function getGooglePartnerRegistration(authUser: User) {
+  const identity = googleIdentity(authUser)?.identity_data;
+  if (identity?.email_verified !== true || typeof identity.email !== "string") return null;
+
+  const partner = await findPortalAccount(authUser.id);
+  if (partner && (partner.role !== "partner" || partner.status !== "active")) return null;
+  return { partner, email: emailAddress(identity.email) };
 }
 
 export async function getPendingGooglePartner() {
@@ -47,8 +51,8 @@ export async function getPendingGooglePartner() {
 
   const authUser = await getAuthUser(token);
   if (!authUser) return null;
-  const partner = await getGooglePartner(authUser);
-  if (!partner) return null;
+  const registration = await getGooglePartnerRegistration(authUser);
+  if (!registration) return null;
 
-  return { authUser, partner, token, expiresAt, redirect: googlePartnerRedirect(target) };
+  return { authUser, ...registration, token, expiresAt, redirect: googlePartnerRedirect(target) };
 }

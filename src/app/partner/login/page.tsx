@@ -10,7 +10,8 @@ import { PartnerPanel } from "@/components/referral/PartnerPanel";
 import { safePortalRedirect } from "@/lib/referral/redirect";
 
 function googleSignInError(status?: string | string[]) {
-  if (status === "inactive") return "Use the Google account linked to your active partner account. If you need an invitation, contact your portal administrator.";
+  if (status === "inactive") return "This Google account can’t access the partner portal. Use a verified Google account or contact partner support.";
+  if (status === "signup_disabled") return "New Google registrations are currently unavailable. Please contact partner support.";
   if (status === "expired") return "Your Google sign-in expired. Continue with Google again to finish your profile.";
   if (status === "failed") return "Google sign-in could not be completed. Please try again.";
   return "";
@@ -66,7 +67,7 @@ export default function PartnerLoginPage({ searchParams }: {
           <PartnerPanel>
             <p className="max-w-md text-4xl font-medium leading-[1.06] tracking-tight sm:text-6xl">From introduction to payout.</p>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-teal-50">Submit your client’s brief, follow the team’s review, and see what you’ve earned as payments come in.</p>
-            <Link href="/contact" className="mt-8 inline-block text-sm text-white underline decoration-teal-300 underline-offset-4">Enquire about a partner invitation</Link>
+            <Link href="/partner" className="mt-8 inline-block text-sm text-white underline decoration-teal-300 underline-offset-4">Explore the partner program</Link>
           </PartnerPanel>
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0b161e] sm:p-10 space-y-6">
           <h1 className="tracking-tight text-slate-900 dark:text-white">Partner sign-in</h1>
@@ -141,7 +142,7 @@ export default function PartnerLoginPage({ searchParams }: {
             </button>
           </form>
 
-          <p className="text-xs text-slate-600 dark:text-neutral-400">Use the Google account for your registered partner email, or set a password using your invitation email.</p>
+          <p className="text-xs text-slate-600 dark:text-neutral-400">New to the program? Continue with Google to create your partner account.</p>
 
           <div className="pt-2 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-between text-xs font-mono">
             <Link

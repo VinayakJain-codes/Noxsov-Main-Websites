@@ -52,7 +52,7 @@ export function OnboardingForm({ name, email, phone, companyName }: {
         <input name="name" autoComplete="name" defaultValue={name} maxLength={200} required className={inputClass} />
       </label>
       <div className="space-y-1 text-sm">
-        <div className="font-medium">Registered partner email</div>
+        <div className="font-medium">Partner email</div>
         <div className="break-all text-slate-600 dark:text-neutral-400">{email}</div>
       </div>
       <label className="block space-y-1 text-sm font-medium">
@@ -62,6 +62,7 @@ export function OnboardingForm({ name, email, phone, companyName }: {
       <label className="block space-y-1 text-sm font-medium">
         <span>Company or agency</span>
         <input name="companyName" autoComplete="organization" defaultValue={companyName} maxLength={200} required className={inputClass} />
+        <span className="block text-xs font-normal text-slate-600 dark:text-neutral-400">Enter Independent if you work on your own.</span>
       </label>
       <label className="block space-y-1 text-sm font-medium">
         <span>Your role or profession</span>
